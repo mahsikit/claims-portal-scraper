@@ -1,0 +1,50 @@
+name: Sync Open Claims to PostgreSQL
+
+on:
+  schedule:
+    # Run every hour
+    - cron: '0 * * * *'
+  # Also allow manual trigger with environment selection
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to run against (uat or prod)'
+        required: true
+        default: 'uat'
+        type: choice
+        options:
+          - uat
+          - prod
+
+jobs:
+  sync-claims:
+    runs-on: ubuntu-latest
+
+    env:
+      # Use manual input if triggered manually, otherwise use secret TARGET_ENV, otherwise fallback to 'uat'
+      PORTAL_ENV: ${{ github.event.inputs.environment || secrets.TARGET_ENV || 'uat' }}
+      PORTAL_PROD_USER: ${{ secrets.PORTAL_PROD_USER || '24409' }}
+      PORTAL_PROD_PASS: ${{ secrets.PORTAL_PROD_PASS }}
+      PORTAL_UAT_USER: ${{ secrets.PORTAL_UAT_USER || 'jonathan' }}
+      PORTAL_UAT_PASS: ${{ secrets.PORTAL_UAT_PASS }}
+      
+      DB_HOST: ${{ secrets.DB_HOST || 'db.example.local' }}
+      DB_PORT: ${{ secrets.DB_PORT || '5432' }}
+      DB_NAME: ${{ secrets.DB_NAME || 'portaldb' }}
+      DB_USER: ${{ secrets.DB_USER || 'portal' }}
+      DB_PASS: ${{ secrets.DB_PASS }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run sync_open_claims script
+        run: python portal_scraper/sync_open_claims.py

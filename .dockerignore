@@ -1,0 +1,11 @@
+.env
+portal_scraper/output/
+portal_scraper/fixtures/
+__pycache__/
+*.pyc
+*.har
+*.mhtml
+*.xlsx
+*.xls
+.git/
+.gitignore

@@ -1,0 +1,16 @@
+version: "3.8"
+
+services:
+  portal-scraper:
+    build: .
+    image: portal-scraper:latest
+    container_name: portal-scraper
+    ports:
+      - "8503:8501"
+    environment:
+      - PORTAL_ENV=prod
+      - PORTAL_PROD_USER=${PORTAL_PROD_USER}
+      - PORTAL_PROD_PASS=${PORTAL_PROD_PASS}
+      - PORTAL_UAT_USER=${PORTAL_UAT_USER:-}
+      - PORTAL_UAT_PASS=${PORTAL_UAT_PASS:-}
+    restart: unless-stopped
